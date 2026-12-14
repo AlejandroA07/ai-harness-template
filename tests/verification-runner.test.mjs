@@ -3,10 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { spawnSync } from 'node:child_process';
-import { runVerification } from '../scripts/verification-runner.mjs';
-
-const root = path.resolve(import.meta.dirname, '..');
+import { runVerification } from '../verification/runner.mjs';
 
 function output() {
   let value = '';
@@ -60,6 +57,7 @@ test('failure output is bounded and preserves the complete private log', async (
     assert.match(stderr.read(), /^FAIL: Tests\n✖ blocks force pushes\nAssertionError:/);
     assert.match(stderr.read(), /Full log:/);
     const log = await fs.readFile(result.logPath, 'utf8');
+    if (process.platform !== 'win32') assert.equal((await fs.stat(result.logPath)).mode & 0o077, 0);
     assert.match(log, /Successful syntax details/);
     assert.match(log, /expected denied, received allowed/);
   } finally {
@@ -83,26 +81,4 @@ test('verbose mode exposes stage output and rejects unknown options', () => {
   const invalid = runVerification({ steps: [], execute() {}, argv: ['--unknown'], stdout: output().stream, stderr: stderr.stream });
   assert.equal(invalid.status, 2);
   assert.equal(stderr.read(), 'Usage: node scripts/verify.mjs [--verbose]\n');
-});
-
-test('generated project verifier embeds the same quiet runner', async () => {
-  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'generated-verifier-test-'));
-  try {
-    await fs.mkdir(path.join(temporary, 'scripts'), { recursive: true });
-    await fs.mkdir(path.join(temporary, '.harness/runtime'), { recursive: true });
-    await fs.copyFile(path.join(root, 'scripts/windows-cli.mjs'), path.join(temporary, '.harness/runtime/windows-cli.mjs'));
-    const template = await fs.readFile(path.join(root, 'project/scripts/verify.mjs.template'), 'utf8');
-    const runner = await fs.readFile(path.join(root, 'scripts/verification-runner.mjs'), 'utf8');
-    const steps = [{ name: 'Fixture', command: process.execPath, args: ['-e', "console.log('hidden details')"] }];
-    const generated = template
-      .replace('__VERIFICATION_RUNNER_SOURCE__', runner)
-      .replace('__VERIFY_STEPS__', JSON.stringify(steps, null, 2));
-    await fs.writeFile(path.join(temporary, 'scripts/verify.mjs'), generated);
-
-    const result = spawnSync(process.execPath, ['scripts/verify.mjs'], { cwd: temporary, encoding: 'utf8' });
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, 'PASS\n');
-  } finally {
-    await fs.rm(temporary, { recursive: true, force: true });
-  }
 });

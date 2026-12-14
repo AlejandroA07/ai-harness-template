@@ -1,74 +1,30 @@
 ---
 name: domain-modeling
-description: Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.
+description: Resolve domain vocabulary and record important design decisions.
 ---
 
 # Domain Modeling
 
-Actively build and sharpen the project's domain model as you design. This is the *active* discipline — challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `GLOSSARY.md` for vocabulary is not this skill — that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
+Use this shared discipline when the model itself is changing, not merely when another task reads existing vocabulary.
 
-## File structure
+## Locate the domain records
 
-Most repos have a single context:
+Read `docs/agents/domain.md` when it exists; it declares the repository's domain-document layout. Otherwise use `GLOSSARY-MAP.md` when present, then fall back to a root `GLOSSARY.md` and `docs/adr/`.
 
-```
-/
-├── GLOSSARY.md
-├── docs/
-│   └── adr/
-│       ├── 0001-event-sourced-orders.md
-│       └── 0002-postgres-for-write-model.md
-└── src/
-```
+Create missing artifacts lazily and only when the current task authorizes repository changes.
 
-If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The map points to where each one lives:
+## Resolve terminology
 
-```
-/
-├── GLOSSARY-MAP.md
-├── docs/
-│   └── adr/                          ← system-wide decisions
-├── src/
-│   ├── ordering/
-│   │   ├── GLOSSARY.md
-│   │   └── docs/adr/                 ← context-specific decisions
-│   └── billing/
-│       ├── GLOSSARY.md
-│       └── docs/adr/
-```
+1. Read the relevant glossary entries and decisions.
+2. Surface material conflicts or overloaded terms instead of silently choosing a meaning.
+3. Test uncertain relationships with concrete scenarios and edge cases.
+4. Compare claims with the code when the implementation can confirm or contradict them.
+5. Settle one canonical meaning with the user.
 
-Create files lazily — only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+When writes are authorized, record each agreed term while it is fresh. Otherwise propose the exact wording without editing files. Use [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md) when writing.
 
-## During the session
+The glossary contains project-specific domain concepts. Keep specifications, implementation mechanics, and general programming vocabulary elsewhere.
 
-### Challenge against the glossary
+## Record durable decisions
 
-When the user uses a term that conflicts with the existing language in `GLOSSARY.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y — which is it?"
-
-### Sharpen fuzzy language
-
-When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account' — do you mean the Customer or the User? Those are different things."
-
-### Discuss concrete scenarios
-
-When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.
-
-### Cross-reference with code
-
-When the user states how something works, check whether the code agrees. If you find a contradiction, surface it: "Your code cancels entire Orders, but you just said partial cancellation is possible — which is right?"
-
-### Update GLOSSARY.md inline
-
-When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up — capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
-
-`GLOSSARY.md` should be totally devoid of implementation details. Do not treat `GLOSSARY.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
-
-### Offer ADRs sparingly
-
-Only offer to create an ADR when all three are true:
-
-1. **Hard to reverse** — the cost of changing your mind later is meaningful
-2. **Surprising without context** — a future reader will wonder "why did they do it this way?"
-3. **The result of a real trade-off** — there were genuine alternatives and you picked one for specific reasons
-
-If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
+Use [ADR-FORMAT.md](ADR-FORMAT.md) to decide whether a choice warrants a record and to write it. Offer an ADR rather than assuming permission. Follow an existing project convention when it differs from the fallback format.

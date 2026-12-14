@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { evaluateHook, parseHookInput } from '../components/guard-policy.mjs';
+import { evaluateHook, parseHookInput } from '../safety/guard-policy.mjs';
 
-const guardProgram = fileURLToPath(new URL('../components/guard-git.mjs', import.meta.url));
+const guardProgram = fileURLToPath(new URL('../safety/guard-git.mjs', import.meta.url));
 
 function command(value, currentBranch = 'feature/example') {
   return evaluateHook({ hook_event_name: 'PreToolUse', tool_input: { command: value } }, currentBranch);
@@ -286,4 +286,24 @@ test('hook process stays silent on success and rejects oversized input without e
   const denial = JSON.parse(oversized.stdout);
   assert.match(denial.hookSpecificOutput.permissionDecisionReason, /oversized/);
   assert.doesNotMatch(oversized.stdout, /x{100}/);
+});
+
+test('handlers deny malformed and contradictory arguments instead of ignoring them', () => {
+  for (const payload of [
+    { tool_input: {} },
+    { tool_input: { command: 42 } },
+    { tool_input: { file_path: [] } },
+    { tool_input: { command: 'git status' }, arguments: { file_path: 'fixture/private.pem' } },
+    { arguments: { cmd: 'git push origin main' } },
+    { tool_input: { command: '   ' } },
+  ]) {
+    const run = spawnSync(process.execPath, [guardProgram], { input: JSON.stringify(payload), encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(JSON.parse(run.stdout || '{}').hookSpecificOutput?.permissionDecision, 'deny');
+  }
+  const ordinary = spawnSync(process.execPath, [guardProgram], {
+    input: JSON.stringify({ arguments: { cmd: 'git status' } }), encoding: 'utf8',
+  });
+  assert.equal(ordinary.status, 0);
+  assert.equal(ordinary.stdout, '');
 });

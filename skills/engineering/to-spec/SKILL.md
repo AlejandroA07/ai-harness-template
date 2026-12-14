@@ -1,11 +1,11 @@
 ---
 name: to-spec
-description: Turn the current conversation into a spec and publish it to the project issue tracker — no interview, just synthesis of what you've already discussed.
+description: Turn an agreed plan into a specification.
 ---
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user — just synthesize what you already know.
 
-Read `docs/agents/issue-tracker.md` for the repository's GitHub-or-local publication workflow. If it is missing, use GitHub Issues for a GitHub remote and local Markdown under `.scratch/` otherwise, then recommend rerunning harness bootstrap.
+Use the project tracker rules when present. Draft in chat unless the user requests publication or a local file. Tracker writes, including labels, assignments and closing issues, require explicit authorization.
 
 ## Process
 
@@ -15,7 +15,7 @@ Read `docs/agents/issue-tracker.md` for the repository's GitHub-or-local publica
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` label; the spec is ready to use directly.
+3. Write the specification using the template below. Publish only when requested.
 
 <spec-template>
 

@@ -1,6 +1,6 @@
 ---
 name: to-questionnaire
-description: Turn a decision you can't fully answer into a questionnaire for someone else to fill in.
+description: Draft questions for someone who has missing information.
 disable-model-invocation: true
 ---
 

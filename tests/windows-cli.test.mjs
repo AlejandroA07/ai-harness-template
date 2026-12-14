@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { resolveWindowsCandidates, resolveWindowsCli, runTool } from '../scripts/windows-cli.mjs';
+import { resolveWindowsCandidates, resolveWindowsCli, runTool } from '../verification/windows-cli.mjs';
 
 const windowsOnly = { skip: process.platform !== 'win32' && 'Windows shim resolution' };
 
