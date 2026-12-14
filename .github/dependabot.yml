@@ -1,11 +1,18 @@
 version: 2
 updates:
+  # "/" is this repository's own workflows; "/project" is the portable copy that bootstrap
+  # installs into projects. tests/integrity.test.mjs requires their action pins to match, so
+  # group-by: dependency-name makes each action's bump one pull request across both.
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /project
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
     groups:
       minor-and-patch:
+        group-by: dependency-name
+        patterns: ["*"]
         update-types: [minor, patch]
