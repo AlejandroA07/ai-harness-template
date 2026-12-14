@@ -533,11 +533,11 @@
       "uses": [],
       "routes": [],
       "prerequisites": [
-        "Consult CONTEXT-MAP.md when present; create CONTEXT.md and docs/adr/ lazily under the documented fallback layout."
+        "Consult GLOSSARY-MAP.md when present; create GLOSSARY.md and docs/adr/ lazily under the documented fallback layout."
       ],
       "resources": [
         "skills/engineering/domain-modeling/ADR-FORMAT.md",
-        "skills/engineering/domain-modeling/CONTEXT-FORMAT.md"
+        "skills/engineering/domain-modeling/GLOSSARY-FORMAT.md"
       ],
       "provenanceRef": "domain-modeling"
     },
@@ -610,7 +610,7 @@
             ],
             "approval": "The user answers each decision frontier before the next round.",
             "artifacts": [
-              "CONTEXT.md glossary updates",
+              "GLOSSARY.md glossary updates",
               "docs/adr decision records"
             ]
           }
@@ -804,7 +804,7 @@
             ],
             "when": "The user selects a candidate.",
             "artifacts": [
-              "CONTEXT.md glossary updates when needed",
+              "GLOSSARY.md glossary updates when needed",
               "docs/adr decision records when needed"
             ]
           }

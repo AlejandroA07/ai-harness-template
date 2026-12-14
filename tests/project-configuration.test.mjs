@@ -29,7 +29,9 @@ test('renders one shared GitHub or local tracker contract', () => {
 
 test('domain guidance stays lazy and supports either layout', () => {
   assert.match(renderDomainInstructions(), /create them lazily/);
-  assert.match(renderDomainInstructions({ multiContext: true }), /CONTEXT-MAP\.md/);
+  assert.match(renderDomainInstructions({ multiContext: true }), /GLOSSARY-MAP\.md/);
+  assert.match(renderDomainInstructions(), /Read root `GLOSSARY\.md`/);
+  assert.doesNotMatch(renderDomainInstructions({ multiContext: true }), /CONTEXT/);
 });
 
 test('existing generated domain contracts preserve the reviewed lazy layout', async () => {
@@ -40,6 +42,8 @@ test('existing generated domain contracts preserve the reviewed lazy layout', as
     await fs.mkdir(path.dirname(contract), { recursive: true });
     await fs.writeFile(contract, renderDomainInstructions({ multiContext: true }));
     assert.deepEqual(await inspectExistingDomainContract(root), { state: 'configured', layout: 'multi' });
+    await fs.writeFile(contract, '# Domain documentation\n\nRead root `CONTEXT.md` and relevant `docs/adr/` entries when they exist.\n');
+    assert.deepEqual(await inspectExistingDomainContract(root), { state: 'configured', layout: 'single' });
     await fs.writeFile(contract, '# Custom domain instructions\n');
     assert.equal((await inspectExistingDomainContract(root)).state, 'conflict');
   } finally {
@@ -123,10 +127,30 @@ test('existing contradictory root domain files require review', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'domain-config-'));
   try {
     assert.deepEqual(await inspectExistingDomainConfiguration(root), { state: 'unconfigured' });
+    await fs.writeFile(path.join(root, 'GLOSSARY.md'), '# Glossary\n');
+    assert.deepEqual(await inspectExistingDomainConfiguration(root), { state: 'single-context' });
+    await fs.writeFile(path.join(root, 'GLOSSARY-MAP.md'), '# Map\n');
+    assert.equal((await inspectExistingDomainConfiguration(root)).state, 'conflict');
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test('legacy CONTEXT.md glossaries stay valid, but never beside GLOSSARY.md', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'domain-legacy-'));
+  try {
     await fs.writeFile(path.join(root, 'CONTEXT.md'), '# Context\n');
     assert.deepEqual(await inspectExistingDomainConfiguration(root), { state: 'single-context' });
-    await fs.writeFile(path.join(root, 'CONTEXT-MAP.md'), '# Map\n');
-    assert.equal((await inspectExistingDomainConfiguration(root)).state, 'conflict');
+    await fs.writeFile(path.join(root, 'GLOSSARY.md'), '# Glossary\n');
+    const both = await inspectExistingDomainConfiguration(root);
+    assert.equal(both.state, 'conflict');
+    assert.match(both.reason, /legacy CONTEXT\.md/);
+    await fs.rm(path.join(root, 'GLOSSARY.md'));
+    await fs.rm(path.join(root, 'CONTEXT.md'));
+    await fs.writeFile(path.join(root, 'CONTEXT-MAP.md'), '# Context map\n\n- [Billing](billing/CONTEXT.md)\n');
+    await fs.mkdir(path.join(root, 'billing'));
+    await fs.writeFile(path.join(root, 'billing', 'CONTEXT.md'), '# Billing\n');
+    assert.deepEqual(await inspectExistingDomainConfiguration(root), { state: 'multi-context' });
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }
@@ -135,7 +159,7 @@ test('existing contradictory root domain files require review', async () => {
 test('root domain inspection reads the same file object that it validates', async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'domain-config-race-'));
   try {
-    const context = path.join(root, 'CONTEXT.md');
+    const context = path.join(root, 'GLOSSARY.md');
     const replacement = path.join(root, 'replacement.md');
     await fs.writeFile(context, 'not a valid context file\n');
     await fs.writeFile(replacement, '# Replacement context\n');
@@ -163,10 +187,10 @@ test('root domain inspection reads the same file object that it validates', asyn
 test('existing domain maps are validated instead of trusted blindly', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'domain-map-'));
   try {
-    await fs.writeFile(path.join(root, 'CONTEXT-MAP.md'), '# Context map\n\n- [Billing](billing/CONTEXT.md)\n');
+    await fs.writeFile(path.join(root, 'GLOSSARY-MAP.md'), '# Glossary map\n\n- [Billing](billing/GLOSSARY.md)\n');
     assert.equal((await inspectExistingDomainConfiguration(root)).state, 'conflict');
     await fs.mkdir(path.join(root, 'billing'));
-    await fs.writeFile(path.join(root, 'billing', 'CONTEXT.md'), '# Billing\n');
+    await fs.writeFile(path.join(root, 'billing', 'GLOSSARY.md'), '# Billing\n');
     assert.deepEqual(await inspectExistingDomainConfiguration(root), { state: 'multi-context' });
   } finally {
     await fs.rm(root, { recursive: true, force: true });

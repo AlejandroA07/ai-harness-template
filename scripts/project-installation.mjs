@@ -77,7 +77,7 @@ export async function planProjectInstallation(repository, options) {
   const files = operation === 'apply' ? await inventory(target) : [];
   const packageBytes = operation === 'apply' ? await read('package.json') : null;
   const packageJson = packageBytes ? parseSettings(packageBytes) : {};
-  if (operation === 'apply') for (const file of ['CONTEXT.md', 'CONTEXT-MAP.md', 'docs/agents/domain.md', 'docs/agents/issue-tracker.md']) await read(file);
+  if (operation === 'apply') for (const file of ['GLOSSARY.md', 'GLOSSARY-MAP.md', 'CONTEXT.md', 'CONTEXT-MAP.md', 'docs/agents/domain.md', 'docs/agents/issue-tracker.md']) await read(file);
   const domain = operation === 'apply' ? await inspectExistingDomainConfiguration(target) : {};
   const domainContract = operation === 'apply' ? await inspectExistingDomainContract(target) : {};
   const existingVerifier = await read('scripts/verify.mjs');
