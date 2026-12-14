@@ -2,7 +2,7 @@
 
 Inspect CI, wrappers, lockfiles, scripts and tests first. Reuse an existing gate. Report any missing coverage, noisy output or conflicting shortcut for the owner. Never wrap an existing verifier recursively or silently replace it.
 
-For a missing gate, copy this directory's four `.mjs` files to `verification/` and write `scripts/verify.mjs` using the pattern below. Use Node 22 or newer. Choose real checks for **every** part of the project. Verify the commands before declaring success. If there are no meaningful checks yet, report the gap and leave the full gate failing until the project defines them.
+For a new gate on macOS or Linux, copy `gate.mjs`, `runner.mjs` and `check-docs.mjs` to `verification/` and write `scripts/verify.mjs` using the pattern below. Use Node 22 or newer. Choose real checks for **every** part of the project. Verify the commands before declaring success. If there are no meaningful checks yet, report the gap and leave the full gate failing until the project defines them.
 
 ```js
 import { resolve } from 'node:path';

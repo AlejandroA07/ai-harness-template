@@ -32,12 +32,6 @@ test('repository verification retains token-enabled Zizmor audits', async () => 
   assert.match(verify, /command: 'zizmor', args: \['\.'\]/);
 });
 
-test('Windows commits normalize Git hook executable modes', async () => {
-  const preCommit = await read('safety/pre-commit.mjs');
-  assert.match(preCommit, /update-index/);
-  assert.match(preCommit, /--chmod=\+x/);
-});
-
 test('secret paths have one canonical policy for settings, runtime and commits', async () => {
   assert.ok(claudeSecretDenials('machine').includes('Read(~/.ssh/**)'));
   assert.ok(claudeSecretDenials('project').includes('Read(./.env)'));
@@ -79,7 +73,7 @@ test('Git hooks and CI use the retained policies with immutable action versions'
   for (const [hook, source] of [['pre-commit', 'pre-commit'], ['commit-msg', 'check-attribution']]) {
     const file = '.githooks/' + hook;
     assert.ok((await read(file)).includes('/safety/' + source + '.mjs'));
-    if (process.platform !== 'win32') await fs.access(path.join(root, file), fs.constants.X_OK);
+    await fs.access(path.join(root, file), fs.constants.X_OK);
   }
   const workflows = ['security', 'codeql', 'verify'];
   for (const name of workflows) {

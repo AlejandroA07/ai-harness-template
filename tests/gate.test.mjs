@@ -140,8 +140,21 @@ test('documentation checks enforce 80 lines, exact path case and local links wit
   assert.notEqual(check().status, 0);
   put('README.md', 'Example `[example](missing)`\n');
   assert.equal(check().status, 0);
-  if (process.platform !== 'win32') {
-    fs.symlinkSync(file('README.md'), file('docs/link.md'));
-    assert.notEqual(check().status, 0);
-  }
+  fs.symlinkSync(file('README.md'), file('docs/link.md'));
+  assert.notEqual(check().status, 0);
+});
+
+test('verification passes shell metacharacters as literal arguments', t => {
+  const { put, run } = project(t);
+  put('scripts/verify.mjs', `
+    import { verify } from '../verification/gate.mjs';
+    const step = {
+      name: 'Literal arguments', command: process.execPath,
+      args: ['-e', 'console.log(process.argv[1])', 'literal $(echo expanded) & *'],
+    };
+    verify({ root: process.cwd(), isDoc: () => false, docs: [step], full: [step] });
+  `);
+  const result = run({}, '--verbose');
+  assert.equal(result.status, 0, result.output);
+  assert.ok(result.output.includes('literal $(echo expanded) & *'));
 });

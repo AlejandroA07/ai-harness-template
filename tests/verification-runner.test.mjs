@@ -57,7 +57,7 @@ test('failure output is bounded and preserves the complete private log', async (
     assert.match(stderr.read(), /^FAIL: Tests\n✖ blocks force pushes\nAssertionError:/);
     assert.match(stderr.read(), /Full log:/);
     const log = await fs.readFile(result.logPath, 'utf8');
-    if (process.platform !== 'win32') assert.equal((await fs.stat(result.logPath)).mode & 0o077, 0);
+    assert.equal((await fs.stat(result.logPath)).mode & 0o077, 0);
     assert.match(log, /Successful syntax details/);
     assert.match(log, /expected denied, received allowed/);
   } finally {

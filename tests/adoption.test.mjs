@@ -39,13 +39,11 @@ test('project hooks in a fresh checkout block sensitive names, missing scanners 
   assert.notEqual(message().status, 0);
 
   git('add', 'message');
-  if (process.platform !== 'win32') {
-    const gitPath = env.PATH.split(path.delimiter).map(dir => path.join(dir, 'git')).find(fs.existsSync);
-    fs.symlinkSync(gitPath, path.join(cwd, 'git'));
-    const missing = run(process.execPath, ['safety/pre-commit.mjs'], { ...env, PATH: cwd });
-    assert.notEqual(missing.status, 0);
-    assert.match(missing.stderr, /gitleaks is required/);
-  }
+  const gitPath = env.PATH.split(path.delimiter).map(dir => path.join(dir, 'git')).find(fs.existsSync);
+  fs.symlinkSync(gitPath, path.join(cwd, 'git'));
+  const missing = run(process.execPath, ['safety/pre-commit.mjs'], { ...env, PATH: cwd });
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /gitleaks is required/);
   const clean = run('git', ['hook', 'run', 'pre-commit']);
   assert.equal(clean.status, 0, clean.stderr);
   fs.writeFileSync(path.join(cwd, 'fixture.pem'), '');

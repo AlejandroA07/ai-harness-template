@@ -18,17 +18,6 @@ env:
   ZIZMOR_VERSION: "1.29.0"
 
 jobs:
-  windows-portability:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "22"
-      - name: Portable checks
-        run: node --test tests/windows-cli.test.mjs tests/gate.test.mjs tests/verification-runner.test.mjs
   verify:
     runs-on: ubuntu-latest
     steps:

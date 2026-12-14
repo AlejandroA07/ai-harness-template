@@ -1,8 +1,7 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { runVerification } from './runner.mjs';
-import { runTool } from './windows-cli.mjs';
 
 // Each project explicitly identifies its human documentation. A file extension
 // alone cannot distinguish prose from a prompt, fixture or application input.
@@ -53,7 +52,9 @@ export function verify({ root, isDoc, docs, full }) {
   const result = runVerification({
     steps,
     execute({ command, args, newDoc }, { timeoutMs }) {
-      const run = runTool(command, args, { cwd: root, timeout: timeoutMs, maxBuffer: 50 * 1024 * 1024, shell: false });
+      const run = spawnSync(command, args, {
+        cwd: root, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 50 * 1024 * 1024, shell: false,
+      });
       // --no-index also signals a normal difference from the empty file.
       if (newDoc && run.status === 1 && !run.stderr && !run.stdout) return { status: 0 };
       if (newDoc && run.status !== 0) return { ...run, status: 1 };
