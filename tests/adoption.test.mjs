@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { isolatedGit } from './git-fixture.mjs';
 
 const kit = path.resolve(import.meta.dirname, '..');
 
@@ -20,10 +20,7 @@ test('the published guard examples allow an ordinary read and deny protected rea
 });
 
 test('project hooks in a fresh checkout block sensitive names, missing scanners and attribution', t => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'kit adoption-'));
-  t.after(() => fs.rmSync(cwd, { force: true, recursive: true }));
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' };
-  for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[name];
+  const { cwd, env } = isolatedGit(t);
   const run = (command, args, settings = env) => spawnSync(command, args, { cwd, encoding: 'utf8', env: settings });
   function git(...args) {
     const result = run('git', args);

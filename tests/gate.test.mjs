@@ -1,20 +1,17 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { isolatedGit } from './git-fixture.mjs';
 
 function project(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'verification space-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const { cwd: root, env: isolated } = isolatedGit(t);
   const file = (name) => path.join(root, name);
   function put(name, data) {
     fs.mkdirSync(path.dirname(file(name)), { recursive: true });
     fs.writeFileSync(file(name), data);
   }
-  const isolated = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' };
-  for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete isolated[name];
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', env: isolated }).trim();
   git('init', '-q', '-b', 'feature/test');
   git('config', 'core.hooksPath', '.unused');
