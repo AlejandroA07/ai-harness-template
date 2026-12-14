@@ -18,14 +18,18 @@ The ownership and pin live in [`skills/upstream-sources.json`](skills/upstream-s
 
 | Ownership | Skills |
 | --- | --- |
-| Exact upstream (14) | `codebase-design`, `domain-modeling`, `grill-me`, `grill-with-docs`, `grilling`, `handoff`, `improve-codebase-architecture`, `prototype`, `research`, `tdd`, `teach`, `to-questionnaire`, `wait-what`, `writing-for-agents` |
-| Adapted (7) | `ask-alfred` (upstream `ask-matt`), `code-review`, `diagnosing-bugs`, `implement`, `to-spec`, `to-tickets`, `wayfinder` |
+| Exact upstream (9) | `grill-me`, `grill-with-docs`, `grilling`, `handoff`, `prototype`, `research`, `teach`, `to-questionnaire`, `writing-for-agents` |
+| Adapted (12) | `ask-alfred` (upstream `ask-matt`), `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `implement`, `improve-codebase-architecture`, `tdd`, `to-spec`, `to-tickets`, `wait-what`, `wayfinder` |
 | Local (1) | `security-checklist` |
 | Deliberately excluded | `resolving-merge-conflicts`, `setup-matt-pocock-skills`, `triage`, `wizard` |
 
 There are 22 canonical skills: 12 user-only and 10 model-invoked. Current static sizes and invocation costs are generated in [`TOKEN-COSTS.md`](TOKEN-COSTS.md).
 
 ## Why the adapted skills differ
+
+### The glossary is `GLOSSARY.md` (all skills that name it)
+
+Upstream renamed the domain glossary from `CONTEXT.md` to `GLOSSARY.md` (and `CONTEXT-MAP.md` to `GLOSSARY-MAP.md`, `CONTEXT-FORMAT.md` to `GLOSSARY-FORMAT.md`) after the pinned commits; it is the name at upstream `dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf`. Every skill here uses the new names. For `codebase-design`, `domain-modeling`, `improve-codebase-architecture`, `tdd`, and `wait-what` the rename is their only difference from the pinned text, so they are adapted until the next reviewed sync moves the pin past the rename; then they can return to exact. Bootstrap still accepts a repository that keeps the old names, but never both names at once.
 
 ### `ask-alfred`
 
@@ -74,7 +78,7 @@ Bootstrap now adopts the useful architecture:
 3. Validate existing domain configuration rather than assuming it is correct.
 4. Detect possible multi-project structure only for supported user stacks: Node/TypeScript, .NET, and Java.
 5. Default an ordinary repository to single-context. When structural signals exist, require a semantic choice between `--domain-layout=single` and `--domain-layout=multi`; structure alone never creates domain boundaries.
-6. Write `docs/agents/domain.md`. Create `CONTEXT.md`, `CONTEXT-MAP.md`, and ADRs lazily only when real domain knowledge exists.
+6. Write `docs/agents/domain.md`. Create `GLOSSARY.md`, `GLOSSARY-MAP.md`, and ADRs lazily only when real domain knowledge exists.
 
 This matches Pocock's tracker/domain contract architecture while preserving deterministic dry-run/apply, existing `AGENTS.md` ownership, security policy, and cross-platform support.
 

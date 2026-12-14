@@ -86,8 +86,8 @@ Issues and specifications live in GitHub Issues. Use \`gh\` with argument arrays
 
 export function renderDomainInstructions({ multiContext = false } = {}) {
   const layout = multiContext
-    ? 'Read the root `CONTEXT-MAP.md`, then each relevant context `CONTEXT.md`, system ADRs, and context-specific ADRs.'
-    : 'Read root `CONTEXT.md` and relevant `docs/adr/` entries when they exist.';
+    ? 'Read the root `GLOSSARY-MAP.md`, then each relevant context `GLOSSARY.md`, system ADRs, and context-specific ADRs.'
+    : 'Read root `GLOSSARY.md` and relevant `docs/adr/` entries when they exist.';
   return `# Domain documentation
 
 ${layout}
@@ -95,7 +95,7 @@ ${layout}
 - Proceed silently when domain files do not exist; create them lazily through \`domain-modeling\` only after a term or qualifying decision is resolved.
 - Use the glossary's canonical vocabulary in issues, specifications, tests, reviews, and code.
 - Surface conflicts with an existing ADR instead of silently overriding it.
-- Treat \`CONTEXT.md\` as a glossary, not as a specification or implementation guide.
+- Treat \`GLOSSARY.md\` as a glossary, not as a specification or implementation guide.
 `;
 }
 
@@ -117,27 +117,41 @@ export async function inspectExistingDomainContract(projectRoot) {
   const inspected = await readValidatedFile(contract, 'docs/agents/domain.md');
   if (inspected.state === 'missing') return { state: 'unconfigured' };
   if (inspected.state === 'conflict') return inspected;
-  if (/CONTEXT-MAP\.md/.test(inspected.text)) return { state: 'configured', layout: 'multi' };
-  if (/Read root `CONTEXT\.md`/.test(inspected.text)) return { state: 'configured', layout: 'single' };
+  // Contracts generated before the rename say CONTEXT; both names declare the same layouts.
+  if (/(?:GLOSSARY|CONTEXT)-MAP\.md/.test(inspected.text)) return { state: 'configured', layout: 'multi' };
+  if (/Read root `(?:GLOSSARY|CONTEXT)\.md`/.test(inspected.text)) return { state: 'configured', layout: 'single' };
   return { state: 'conflict', reason: 'docs/agents/domain.md does not declare a recognized single-context or multi-context layout.' };
 }
 
+// The glossary was named CONTEXT.md (and CONTEXT-MAP.md) before upstream renamed it to
+// GLOSSARY.md; a repository using the old names stays valid, but never both at once.
+export const glossaryNames = Object.freeze({ glossary: 'GLOSSARY.md', map: 'GLOSSARY-MAP.md' });
+export const legacyGlossaryNames = Object.freeze({ glossary: 'CONTEXT.md', map: 'CONTEXT-MAP.md' });
+
 export async function inspectExistingDomainConfiguration(projectRoot) {
-  const context = path.join(projectRoot, 'CONTEXT.md');
-  const map = path.join(projectRoot, 'CONTEXT-MAP.md');
+  const has = async (file) => { try { await fs.access(file); return true; } catch (error) { if (error.code === 'ENOENT') return false; throw error; } };
+  const current = await Promise.all(Object.values(glossaryNames).map((name) => has(path.join(projectRoot, name))));
+  const legacy = await Promise.all(Object.values(legacyGlossaryNames).map((name) => has(path.join(projectRoot, name))));
+  if (current.some(Boolean) && legacy.some(Boolean)) {
+    return { state: 'conflict', reason: 'Both GLOSSARY.md names and legacy CONTEXT.md names exist at the root; rename the legacy files.' };
+  }
+  return inspectGlossaryLayout(projectRoot, legacy.some(Boolean) ? legacyGlossaryNames : glossaryNames, has);
+}
+
+async function inspectGlossaryLayout(projectRoot, names, has) {
   const [inspectedContext, inspectedMap] = await Promise.all([
-    readValidatedFile(context, 'CONTEXT.md'),
-    readValidatedFile(map, 'CONTEXT-MAP.md'),
+    readValidatedFile(path.join(projectRoot, names.glossary), names.glossary),
+    readValidatedFile(path.join(projectRoot, names.map), names.map),
   ]);
   if (inspectedContext.state === 'conflict') return inspectedContext;
   if (inspectedMap.state === 'conflict') return inspectedMap;
   const hasContext = inspectedContext.state === 'read';
   const hasMap = inspectedMap.state === 'read';
-  const has = async (file) => { try { await fs.access(file); return true; } catch (error) { if (error.code === 'ENOENT') return false; throw error; } };
-  if (hasContext && hasMap) return { state: 'conflict', reason: 'Both CONTEXT.md and CONTEXT-MAP.md exist at the root.' };
+  if (hasContext && hasMap) return { state: 'conflict', reason: `Both ${names.glossary} and ${names.map} exist at the root.` };
   if (hasMap) {
-    const references = [...inspectedMap.text.matchAll(/\(([^)]+CONTEXT\.md)\)/gi)].map((match) => match[1].split('#')[0]);
-    if (references.length === 0) return { state: 'conflict', reason: 'CONTEXT-MAP.md does not point to any context CONTEXT.md files.' };
+    const pattern = new RegExp(`\\(([^)]+${names.glossary.replace('.', '\\.')})\\)`, 'gi');
+    const references = [...inspectedMap.text.matchAll(pattern)].map((match) => match[1].split('#')[0]);
+    if (references.length === 0) return { state: 'conflict', reason: `${names.map} does not point to any context ${names.glossary} files.` };
     const missing = [];
     for (const reference of references) {
       const target = path.resolve(projectRoot, reference);
@@ -148,11 +162,11 @@ export async function inspectExistingDomainConfiguration(projectRoot) {
       const realTarget = await fs.realpath(target);
       if (!realTarget.startsWith(`${await fs.realpath(projectRoot)}${path.sep}`)) missing.push(reference);
     }
-    if (missing.length > 0) return { state: 'conflict', reason: `CONTEXT-MAP.md has missing or unsafe context references: ${missing.join(', ')}` };
+    if (missing.length > 0) return { state: 'conflict', reason: `${names.map} has missing or unsafe context references: ${missing.join(', ')}` };
     return { state: 'multi-context' };
   }
   if (hasContext) {
-    if (!/^#\s+\S/m.test(inspectedContext.text)) return { state: 'conflict', reason: 'CONTEXT.md is empty or has no Markdown heading.' };
+    if (!/^#\s+\S/m.test(inspectedContext.text)) return { state: 'conflict', reason: `${names.glossary} is empty or has no Markdown heading.` };
     return { state: 'single-context' };
   }
   return { state: 'unconfigured' };

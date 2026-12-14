@@ -54,17 +54,17 @@ Metadata is the approximate always-discovered cost. Body cost is paid only when 
 
 | Capability | Module | Invocation | Metadata est. tokens | Body est. tokens | Resource files / bytes |
 | --- | --- | --- | ---: | ---: | ---: |
-| ask-alfred | workflows | user-only | 25 | 2549 | 1 / 4406 |
+| ask-alfred | workflows | user-only | 25 | 2550 | 1 / 4406 |
 | code-review | skills | model-or-user | 109 | 1639 | 0 / 0 |
-| codebase-design | skills | model-or-user | 71 | 1545 | 2 / 5250 |
+| codebase-design | skills | model-or-user | 71 | 1545 | 2 / 5251 |
 | diagnosing-bugs | skills | model-or-user | 44 | 2267 | 2 / 1964 |
-| domain-modeling | skills | model-or-user | 42 | 792 | 2 / 5065 |
+| domain-modeling | skills | model-or-user | 42 | 796 | 2 / 5074 |
 | grill-me | workflows | user-only | 16 | 7 | 0 / 0 |
 | grill-with-docs | workflows | user-only | 31 | 16 | 0 / 0 |
 | grilling | skills | model-or-user | 41 | 421 | 0 / 0 |
 | handoff | skills | user-only | 24 | 168 | 0 / 0 |
 | implement | workflows | user-only | 55 | 354 | 0 / 0 |
-| improve-codebase-architecture | workflows | user-only | 39 | 1449 | 1 / 6685 |
+| improve-codebase-architecture | workflows | user-only | 39 | 1451 | 1 / 6685 |
 | prototype | skills | model-or-user | 48 | 685 | 2 / 13052 |
 | research | skills | model-or-user | 62 | 131 | 0 / 0 |
 | security-checklist | skills | model-or-user | 76 | 838 | 0 / 0 |

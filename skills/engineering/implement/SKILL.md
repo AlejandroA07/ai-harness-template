@@ -7,7 +7,7 @@ description: Implement an approved specification or ticket through verified vert
 
 Implement only the approved specification or ticket. If the requested behavior, test seams, authorization, or scope is still undecided, stop and return to the planning workflow.
 
-1. Read `AGENTS.md`, `CONTEXT.md`, relevant ADRs, the full ticket/specification, and the nearest existing implementation and tests.
+1. Read `AGENTS.md`, `GLOSSARY.md`, relevant ADRs, the full ticket/specification, and the nearest existing implementation and tests.
 2. Define the exact task patch before editing so unrelated dirty work is excluded.
 3. Use `tdd` at the pre-agreed seams: one failing behavior test, the smallest passing implementation, then the next vertical slice.
 4. Typecheck and run focused tests frequently. Format explicitly before completion.

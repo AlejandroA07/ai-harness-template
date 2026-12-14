@@ -11,7 +11,8 @@ const commit = '8b78b531ab965735c5dc74f6f7a219e1e37326df';
 test('upstream ownership manifest distinguishes exact, adapted, and local skills', async () => {
   const manifest = JSON.parse(await fs.readFile(path.join(root, 'skills', 'upstream-sources.json'), 'utf8'));
   assert.equal(manifest.reviewedCommit, commit);
-  assert.equal(manifest.skills['domain-modeling'].mode, 'exact');
+  assert.equal(manifest.skills.handoff.mode, 'exact');
+  assert.equal(manifest.skills['domain-modeling'].mode, 'adapted');
   assert.equal(manifest.skills.implement.mode, 'adapted');
   assert.equal(manifest.skills['security-checklist'].mode, 'local');
 });

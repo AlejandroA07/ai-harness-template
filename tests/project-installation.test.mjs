@@ -70,7 +70,7 @@ test('review regression: forged file and state ownership never authorizes mutati
 });
 
 test('review regression: domain and tracker FIFOs fail without blocking', { skip: process.platform === 'win32' }, async () => {
-  for (const file of ['CONTEXT.md', 'CONTEXT-MAP.md', 'docs/agents/domain.md', 'docs/agents/issue-tracker.md']) await fixture(async (f) => {
+  for (const file of ['GLOSSARY.md', 'GLOSSARY-MAP.md', 'CONTEXT.md', 'CONTEXT-MAP.md', 'docs/agents/domain.md', 'docs/agents/issue-tracker.md']) await fixture(async (f) => {
     await fs.mkdir(path.dirname(path.join(f.target, file)), { recursive: true });
     assert.equal(spawnSync('mkfifo', [path.join(f.target, file)]).status, 0);
     const result = spawnSync(process.execPath, [path.join(f.source, 'scripts/bootstrap.mjs'), f.target], { encoding: 'utf8', timeout: 10_000 });
@@ -271,7 +271,7 @@ test('project domain and tracker contracts require explicit resolution of contra
   assert.equal(initial.applicable, false);
   assert.ok(initial.conflicts.some((entry) => entry.includes('Domain boundaries')));
   await f.apply('codex', 'apply', { domainLayout: 'multi', tracker: 'github' });
-  assert.match(await f.read('docs/agents/domain.md'), /CONTEXT-MAP/);
+  assert.match(await f.read('docs/agents/domain.md'), /GLOSSARY-MAP/);
   assert.match(await f.read('docs/agents/issue-tracker.md'), /# Issue tracker: GitHub/);
   assert.equal((await f.plan('codex', 'apply', { domainLayout: 'single' })).applicable, false);
 }));

@@ -13,7 +13,7 @@ node scripts/bootstrap.mjs <project-path>
 
 Add `--github` only when GitHub hosting is intended but cannot yet be detected.
 
-Bootstrap validates an existing `CONTEXT.md` or `CONTEXT-MAP.md` instead of trusting it blindly. For an unconfigured repository, Node/TypeScript, .NET, and Java workspace/module signals trigger a domain-layout review. They are evidence of possible boundaries, not proof of multiple domain contexts. If review is required, rerun with either `--domain-layout=single` or `--domain-layout=multi`.
+Bootstrap validates an existing `GLOSSARY.md` or `GLOSSARY-MAP.md` (or the legacy `CONTEXT.md` or `CONTEXT-MAP.md`, never both names) instead of trusting it blindly. For an unconfigured repository, Node/TypeScript, .NET, and Java workspace/module signals trigger a domain-layout review. They are evidence of possible boundaries, not proof of multiple domain contexts. If review is required, rerun with either `--domain-layout=single` or `--domain-layout=multi`.
 
 The dry run reports planned file changes, conflicts and short notes. It makes no changes.
 
@@ -73,7 +73,7 @@ MCPs are never enabled globally by bootstrap. Context7 and Playwright are indepe
 
 Create these lazily:
 
-- `CONTEXT.md`: project-specific glossary only.
+- `GLOSSARY.md`: project-specific glossary only.
 - `docs/adr/NNNN-slug.md`: only for a hard-to-reverse, surprising decision with a real trade-off.
 - GitHub Issues: specifications, Wayfinder maps/decision tickets, and implementation tickets.
 - `.scratch/`: ignored local fallback when no GitHub remote exists.
