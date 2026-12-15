@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement an approved specification or ticket through verified vertical slices, review the exact task patch, and create a clean local commit. Use only when the user explicitly asks to implement approved work.
+description: Work through an approved implementation ticket on explicit request.
 ---
 
 # Implement
@@ -13,8 +13,7 @@ Implement only the approved specification or ticket. If the requested behavior, 
 4. Typecheck and run focused tests frequently. Format explicitly before completion.
 5. Run `security-checklist` when the change touches an attacker-reachable boundary, authentication, authorization, user input, files, redirects, outbound requests, webhooks, credentials, sensitive data, or dependency/CI security.
 6. Stage only the intended paths. Never use broad staging when unrelated changes exist.
-7. Run `code-review` against `git diff --cached`, along separate Standards and Spec axes. Resolve material findings and re-stage only the intended paths.
-8. Run `node scripts/verify.mjs`. Exit code `0` is the only definition of done, then inspect the final staged diff.
-9. Create one clean local commit with a concise human-style message and no model/tool self-attribution. Report the commit SHA.
+7. Run `node scripts/verify.mjs`. Exit code `0` is the only definition of done, then inspect the final staged diff.
+8. Create one clean local commit with a concise human-style message and no model/tool self-attribution. Report the commit SHA.
 
 Write a PR title or description only when the user explicitly requests it.

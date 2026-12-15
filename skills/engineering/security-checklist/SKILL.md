@@ -1,11 +1,11 @@
 ---
 name: security-checklist
-description: Review security-sensitive changes at attacker-reachable boundaries. Use for endpoints, authentication or authorization, untrusted input, uploads, outbound requests, redirects, webhooks, credentials, sensitive data, command execution, filesystem paths, dependencies, or CI security.
+description: Review changes to trust boundaries, sensitive data, dependencies or CI.
 ---
 
 # Security checklist
 
-Review only applicable sections, but state every verdict as pass, fail, or not applicable. Treat every external boundary as attacker-reachable.
+Treat external boundaries as attacker-reachable. Check applicable sections. Report actionable findings, missing evidence and unresolved risks. If clear, summarize the checks briefly.
 
 ## Access and identity
 

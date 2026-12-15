@@ -1,2 +1,2 @@
 #!/bin/sh
-exec node "$(git rev-parse --show-toplevel)/components/check-attribution.mjs" "$1"
+exec node "$(git rev-parse --show-toplevel)/safety/check-attribution.mjs" "$1"

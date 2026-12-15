@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { containsAttribution, hasToolBrandedBranchName } from '../components/attribution-policy.mjs';
+import { containsAttribution, hasToolBrandedBranchName } from '../safety/attribution-policy.mjs';
 
 test('rejects explicit attribution signatures', () => {
   for (const text of [

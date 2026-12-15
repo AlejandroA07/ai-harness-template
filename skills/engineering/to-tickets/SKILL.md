@@ -1,13 +1,13 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker — edges as text in one file per ticket locally, or native blocking links on a real tracker.
+description: Break a plan into independently verifiable tickets with dependencies.
 ---
 
 # To Tickets
 
 Break a plan, spec, or conversation into a set of **tickets** — tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
-Read `docs/agents/issue-tracker.md` for the repository's GitHub-or-local publication and dependency operations. If it is missing, use GitHub Issues for a GitHub remote and local Markdown under `.scratch/` otherwise, then recommend rerunning harness bootstrap.
+Use the project tracker rules when present. Draft in chat unless the user requests publication or a local file. Tracker writes, including labels, assignments and closing issues, require explicit authorization.
 
 ## Process
 
@@ -54,7 +54,7 @@ Ask the user:
 
 Iterate until the user approves the breakdown.
 
-### 5. Publish the tickets to the configured tracker
+### 5. Publish only when requested
 
 Publish the approved tickets using `docs/agents/issue-tracker.md` — the tickets are the same either way, only the shape of the blocking edges changes:
 
