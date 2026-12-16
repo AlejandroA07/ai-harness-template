@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import process from 'node:process';
 import {
-  commandNeedsCurrentBranch,
   evaluateHook,
   MAX_HOOK_INPUT_BYTES,
   OVERSIZED_HOOK_INPUT_REASON,
@@ -41,22 +41,25 @@ if (parsed.reason) {
   deny(parsed.reason);
   process.exit(0);
 }
-const input = parsed.input;
-
-const command = input.tool_input?.command ?? input.arguments?.command ?? '';
-let currentBranch = '';
-if (commandNeedsCurrentBranch(command)) {
+function readBranches() {
+  const { cwd = process.cwd(), tool_input, arguments: args } = parsed.input;
+  const request = tool_input ?? args;
   try {
-    currentBranch = execFileSync('git', ['branch', '--show-current'], {
+    const refs = execFileSync('git', ['rev-parse', '--symbolic-full-name', 'HEAD', 'refs/remotes/origin/HEAD'], {
+      cwd: resolve(cwd, request.workdir ?? request.cwd ?? '.'),
       encoding: 'utf8',
       maxBuffer: 64 * 1024,
       stdio: ['ignore', 'pipe', 'ignore'],
       timeout: 2000,
-    }).trim();
+    }).trim().split('\n');
+    if (refs.length === 2 && refs[0].startsWith('refs/heads/') && refs[1].startsWith('refs/remotes/origin/')) {
+      return { current: refs[0].slice('refs/heads/'.length), defaultBranch: refs[1].slice('refs/remotes/origin/'.length) };
+    }
   } catch {
-    currentBranch = '';
+    // Unknown or detached branches cannot authorize a push.
   }
+  return {};
 }
 
-const reason = evaluateHook(input, currentBranch);
+const reason = evaluateHook(parsed.input, readBranches);
 if (reason) deny(reason);

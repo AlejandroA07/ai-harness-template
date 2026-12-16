@@ -1,35 +1,30 @@
-# Quiet project verification
+# Set up quiet verification
 
-Inspect CI, wrappers, lockfiles, scripts and tests first. Reuse an existing gate. Report any missing coverage, noisy output or conflicting shortcut for the owner. Never wrap an existing verifier recursively or silently replace it.
+Inspect project commands and CI. Reuse an existing verifier. Report conflicts, missing checks and noisy output. Never overwrite or recursively wrap it.
 
-For a new gate on macOS or Linux, copy `gate.mjs`, `runner.mjs` and `check-docs.mjs` to `verification/` and write `scripts/verify.mjs` using the pattern below. Use Node 22 or newer. Choose real checks for **every** part of the project. Verify the commands before declaring success. If there are no meaningful checks yet, report the gap and leave the full gate failing until the project defines them.
+For a new gate on macOS or Linux, use Node 22+ and Git. Copy `verify.mjs` and `check-docs.mjs` to `verification/`. Adapt this entry point in `scripts/verify.mjs`. Leave `full` empty until real project checks are available so setup cannot pass by accident.
 
 ```js
 import { resolve } from 'node:path';
-import { verify } from '../verification/gate.mjs';
+import { verify } from '../verification/verify.mjs';
 
 verify({
   root: resolve(import.meta.dirname, '..'),
-  isDoc: file => file === 'README.md' || file.startsWith('docs/'),
-  docs: [
-    { name: 'Documentation', command: process.execPath, args: ['verification/check-docs.mjs'] },
-  ],
+  isDoc: file => file === 'README.md',
+  docs: [{ name: 'Documentation', command: process.execPath, args: ['verification/check-docs.mjs'] }],
   full: [
-    { name: 'Frontend tests', command: 'pnpm', args: ['frontend:test'] },
-    { name: 'Frontend build', command: 'pnpm', args: ['frontend:build'] },
-    { name: 'Backend', command: './mvnw', args: ['clean', 'verify'] },
-    { name: 'Secrets', command: 'gitleaks', args: ['git', '--redact'] },
+    // Add each verified project command as { name, command, args } in dependency order.
   ],
 });
 ```
 
-The example assumes a specific Java and React layout. Adapt it to the real platform, package manager, install, lint, test, build and browser commands. Keep build dependencies in order. Add zizmor for GitHub Actions. Keep checks for migrations and stable architecture boundaries where applicable. Use commands with separate arguments and secret-safe output. Never silence warnings to get a pass.
+- Include applicable install, lint, test, build, browser, migration and architecture checks for every component. Keep arguments separate and logs free of secrets.
+- Keep local scans. Add Gitleaks with `args: ['git', '--redact', '--no-color']` and `failOnStderr: /\bERR\b|\b0 commits scanned\b/`. Include zizmor for GitHub Actions. Delegate CI scans only to equivalent required jobs.
+- Limit `isDoc` to known prose. Exclude prompts, fixtures and application data. Use `() => false` when unsure. Require a root `AGENTS.md`, at most 80 lines per guide, and valid case-sensitive local links.
 
-## Choosing the checks
+## Check the setup
 
-- Only allow known prose paths in `isDoc`. Exclude Markdown consumed by programs, builds or functional tests, including prompts and fixtures. Use an empty allowlist when unsure.
-- Local runs inspect staged, unstaged and untracked changes, including both sides of renames. Whitespace checks and documentation validation always run. A clean tree runs the full gate.
-- For GitHub pull requests, check out the merged result with full history. Pass the event's base commit SHA as `VERIFY_BASE` to the verification step through its environment. Other events, missing comparisons and ambiguous changes run the full gate.
-- The documentation check requires a root `AGENTS.md`, enforces 80 lines per guide and checks inline local links against Git paths with exact case. Keep private notes ignored. Test the checks with a broken link, a prose edit and a mixed change.
-
-Require exit 0. Normal success prints one line plus meaningful warnings. Failures give the stage, a short diagnostic and a private temporary log. Use `--verbose` only when necessary. Keep logs local.
+- `node scripts/verify.mjs` checks whitespace and docs. Only prose edits skip full checks. Test a broken link, prose edit and mixed edit.
+- `node scripts/verify.mjs --full` requires the same clean commit before and after all checks. Local committed whitespace uses the merge base with `origin/HEAD` or the whole tree when absent. Preserve unrelated edits in their checkout.
+- For pull requests, check out the merged result with full history. Pass the event’s base SHA as `VERIFY_BASE` through the step environment. Use automatic mode. Missing or invalid comparisons run full checks.
+- Require exit 0. Keep warnings visible, failure logs private and `--verbose` for diagnosis.

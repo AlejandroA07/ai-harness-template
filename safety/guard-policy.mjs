@@ -69,8 +69,8 @@ function commandInvocations(command, depth = 0) {
   for (const words of shellCommands(command)) {
     let index = 0;
     while (index < words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[index])) index += 1;
-    const wrapper = words[index]?.replaceAll('\\', '/').split('/').at(-1).toLowerCase();
-    if (['env', 'env.exe'].includes(wrapper)) {
+    const wrapper = words[index]?.split('/').at(-1).toLowerCase();
+    if (wrapper === 'env') {
       const envArgs = words.slice(index + 1);
       index += 1;
       while (index < words.length && (words[index].startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[index]))) {
@@ -84,18 +84,10 @@ function commandInvocations(command, depth = 0) {
     }
     while (['command', 'builtin'].includes(words[index]?.toLowerCase())) index += 1;
     if (index >= words.length) continue;
-    const executable = words[index].replaceAll('\\', '/').split('/').at(-1).toLowerCase();
+    const executable = words[index].split('/').at(-1).toLowerCase();
     const args = words.slice(index + 1);
     if (['sh', 'bash', 'zsh'].includes(executable)) {
       const commandIndex = args.findIndex((arg) => /^-[a-z]*c[a-z]*$/i.test(arg) || arg === '--command');
-      if (commandIndex >= 0 && args[commandIndex + 1]) {
-        const nestedCommand = args[commandIndex + 1];
-        invocations.push({ executable, args, nestedCommand }, ...commandInvocations(nestedCommand, depth + 1));
-      }
-      continue;
-    }
-    if (['powershell', 'powershell.exe', 'pwsh', 'pwsh.exe'].includes(executable)) {
-      const commandIndex = args.findIndex((arg) => ['-command', '-c'].includes(arg.toLowerCase()));
       if (commandIndex >= 0 && args[commandIndex + 1]) {
         const nestedCommand = args[commandIndex + 1];
         invocations.push({ executable, args, nestedCommand }, ...commandInvocations(nestedCommand, depth + 1));
@@ -113,20 +105,20 @@ function searchReferencesSensitivePath({ executable, args }) {
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
     const lower = arg.toLowerCase();
-    if (['-e', '--regexp', '-pattern'].includes(lower)) { patternDeclared = true; index += 1; continue; }
+    if (['-e', '--regexp'].includes(lower)) { patternDeclared = true; index += 1; continue; }
     if (lower.startsWith('--regexp=') || lower.startsWith('-e=')) { patternDeclared = true; continue; }
-    if (['-f', '--file', '-path', '-literalpath'].includes(lower)) {
+    if (['-f', '--file'].includes(lower)) {
       const value = args[index += 1] ?? '';
       if (containsSensitivePath(value)) return true;
       continue;
     }
-    if (['-g', '--glob', '--iglob', '--include', '-include'].includes(lower)) {
+    if (['-g', '--glob', '--iglob', '--include'].includes(lower)) {
       const value = args[index += 1] ?? '';
       if (containsSensitivePath(value)) return true;
       continue;
     }
-    if (['--glob=', '--iglob=', '--include=', '-include:'].some((prefix) => lower.startsWith(prefix))
-      && containsSensitivePath(arg.slice(arg.indexOf('=') >= 0 ? arg.indexOf('=') + 1 : arg.indexOf(':') + 1))) return true;
+    if (['--glob=', '--iglob=', '--include='].some((prefix) => lower.startsWith(prefix))
+      && containsSensitivePath(arg.slice(arg.indexOf('=') + 1))) return true;
     if (/^-g.+/i.test(arg) && containsSensitivePath(arg.slice(2))) return true;
     if (arg.startsWith('-')) continue;
     if (filesMode || patternDeclared) {
@@ -162,11 +154,11 @@ function redirectsSensitivePath(command) {
   return false;
 }
 
-function commandReferencesSensitivePath(command) {
+function commandReferencesSensitivePath(command, invocations) {
   if (redirectsSensitivePath(command)) return true;
-  const mentionOnly = new Set(['echo', 'echo.exe', 'printf', 'write-output', 'write-host']);
-  const searches = new Set(['rg', 'rg.exe', 'ripgrep', 'grep', 'grep.exe', 'egrep', 'fgrep', 'select-string']);
-  for (const invocation of commandInvocations(command)) {
+  const mentionOnly = new Set(['echo', 'printf']);
+  const searches = new Set(['rg', 'ripgrep', 'grep', 'egrep', 'fgrep']);
+  for (const invocation of invocations) {
     if (invocation.nestedCommand) continue;
     if (mentionOnly.has(invocation.executable)) continue;
     if (searches.has(invocation.executable)) {
@@ -178,47 +170,22 @@ function commandReferencesSensitivePath(command) {
   return false;
 }
 
-function gitInvocations(command) {
-  const invocations = [];
-  for (const invocation of commandInvocations(command)) {
-    if (!['git', 'git.exe'].includes(invocation.executable)) continue;
-    const words = invocation.args;
+function subcommands(invocations, name) {
+  const options = name === 'git'
+    ? ['-c', '-C', '--git-dir', '--work-tree', '--namespace', '--exec-path']
+    : ['-R', '--repo', '--hostname', '--config-dir'];
+  const commands = [];
+  for (const { executable, args } of invocations) {
+    if (executable !== name) continue;
     let index = 0;
-    const prefixArgs = [];
-    while (index < words.length && words[index].startsWith('-')) {
-      const option = words[index];
-      prefixArgs.push(option);
-      index += 1;
-      if (['-c', '-C', '--git-dir', '--work-tree', '--namespace', '--exec-path'].includes(option) && !option.includes('=')) {
-        if (index < words.length) prefixArgs.push(words[index]);
-        index += 1;
-      }
-    }
-    if (index < words.length) invocations.push({
-      subcommand: words[index].toLowerCase(),
-      args: words.slice(index + 1),
-      prefixArgs,
+    while (args[index]?.startsWith('-')) index += options.includes(args[index]) ? 2 : 1;
+    if (index < args.length) commands.push({
+      subcommand: args[index].toLowerCase(),
+      prefixArgs: args.slice(0, index),
+      args: args.slice(index + 1),
     });
   }
-  return invocations;
-}
-
-function ghInvocations(command) {
-  const invocations = [];
-  for (const invocation of commandInvocations(command)) {
-    if (!['gh', 'gh.exe'].includes(invocation.executable)) continue;
-    let index = 0;
-    while (index < invocation.args.length && invocation.args[index].startsWith('-')) {
-      const option = invocation.args[index];
-      index += 1;
-      if (['-R', '--repo', '--hostname', '--config-dir'].includes(option) && !option.includes('=')) index += 1;
-    }
-    if (index < invocation.args.length) invocations.push({
-      subcommand: invocation.args[index].toLowerCase(),
-      args: invocation.args.slice(index + 1),
-    });
-  }
-  return invocations;
+  return commands;
 }
 
 function hasFlag(args, shortName, longName) {
@@ -279,8 +246,8 @@ function configuresImmediatePrune(args) {
   });
 }
 
-function destructiveGitReason(command) {
-  for (const { subcommand, args, prefixArgs } of gitInvocations(command)) {
+function destructiveGitReason(git) {
+  for (const { subcommand, args, prefixArgs } of git) {
     const lower = args.map((arg) => arg.toLowerCase());
     if (subcommand === 'reset' && lower.includes('--hard')) return 'destructive git reset mode';
     if (subcommand === 'clean' && hasFlag(args, 'f', '--force')) return 'git clean --force';
@@ -300,7 +267,11 @@ function destructiveGitReason(command) {
       return value.startsWith('-ccore.hookspath=')
         || (value === '-c' && prefixArgs[index + 1]?.toLowerCase().startsWith('core.hookspath='));
     })) return 'commit hook-path override';
-    if (subcommand === 'config' && lower.some((arg) => arg === 'core.hookspath' || arg.startsWith('core.hookspath='))) return 'Git hook-path modification';
+    if (subcommand === 'config' && lower.some(arg => /^core\.hookspath(?:=|$)/.test(arg))) {
+      const read = lower.at(-1) === 'core.hookspath' && lower.slice(0, -1).every(arg =>
+        ['get', '--get', '--get-all', '--show-origin', '--show-scope', '--local', '--global', '--system', '--worktree'].includes(arg));
+      if (!read) return 'Git hook-path modification';
+    }
     if (subcommand === 'config' && configuresImmediatePrune(args)) return 'immediate git pruning configuration';
   }
   return null;
@@ -329,8 +300,8 @@ function apiRequest(args) {
   return { endpoint, method };
 }
 
-function destructiveGhReason(command) {
-  for (const { subcommand, args } of ghInvocations(command)) {
+function destructiveGhReason(invocations) {
+  for (const { subcommand, args } of subcommands(invocations, 'gh')) {
     const action = args[0]?.toLowerCase() ?? '';
     const lower = args.map((arg) => arg.toLowerCase());
     if (['delete', 'remove'].includes(action)) return `GitHub ${subcommand} ${action}`;
@@ -363,11 +334,8 @@ function literalEnvironmentName(value) {
   return value.length > 0 && !/[\s$%*?\[\]{}"'`\\=]/.test(value);
 }
 
-const environmentReaders = new Set(['get-item', 'gi', 'get-content', 'gc', 'get-childitem', 'gci', 'dir', 'ls']);
-
 function expandedEnvironmentNames(command) {
   const names = [];
-  for (const match of command.matchAll(/%([A-Za-z_][A-Za-z0-9_]*)%/g)) names.push(match[1]);
   let quote = '';
   for (let index = 0; index < command.length; index += 1) {
     const character = command[index];
@@ -383,10 +351,7 @@ function expandedEnvironmentNames(command) {
       names.push('CREDENTIAL');
       continue;
     }
-    const match = fragment.match(/^\$\{env:([A-Za-z_][A-Za-z0-9_]*)\}/i)
-      ?? fragment.match(/^\$env:([A-Za-z_][A-Za-z0-9_]*)/i)
-      ?? fragment.match(/^\$\{[!#]?([A-Za-z_][A-Za-z0-9_]*)/)
-      ?? fragment.match(/^\$([A-Za-z_][A-Za-z0-9_]*)/);
+    const match = fragment.match(/^\$(?:\{#?)?([A-Za-z_][A-Za-z0-9_]*)/);
     if (match) {
       names.push(match[1]);
       index += match[0].length - 1;
@@ -395,23 +360,16 @@ function expandedEnvironmentNames(command) {
   return names;
 }
 
-function exposesCredentialMaterial(command) {
-  if (/\bgh(?:\.exe)?\b[^\r\n;&|<>]*\bauth\s+token\b/i.test(command)
-    || /(?:^|[\s;&|<>])export\s+-p(?=$|[\s;&|<>])/i.test(command)
-    || /\b(?:Get-ChildItem|gci|dir|ls)\s+Env:\s*(?=$|[;&|<>])/i.test(command)
-    || /\bGet-Item\s+Env:\*\s*(?=$|[;&|<>])/i.test(command)) return true;
-  const invocations = commandInvocations(command);
+function exposesCredentialMaterial(command, invocations) {
+  if (/\bgh\b[^\r\n;&|<>]*\bauth\s+token\b/i.test(command)
+    || /(?:^|[\s;&|<>])export\s+-p(?=$|[\s;&|<>])/i.test(command)) return true;
   const commandTexts = [command, ...invocations.flatMap((invocation) => invocation.nestedCommand ?? [])];
   if (commandTexts.some((text) => expandedEnvironmentNames(text).some(sensitiveEnvironmentName))) return true;
   for (const invocation of invocations) {
-    if (['env', 'env.exe'].includes(invocation.executable)) return true;
-    if (['printenv', 'printenv.exe'].includes(invocation.executable)) {
+    if (invocation.executable === 'env') return true;
+    if (invocation.executable === 'printenv') {
       const names = invocation.args.filter((arg) => !arg.startsWith('-'));
       if (!names.length || names.some((name) => !literalEnvironmentName(name) || sensitiveEnvironmentName(name))) return true;
-    }
-    if (environmentReaders.has(invocation.executable)) {
-      const names = invocation.args.flatMap((arg) => /^env:(.*)$/i.exec(arg)?.slice(1) ?? []);
-      if (names.some((name) => !literalEnvironmentName(name) || sensitiveEnvironmentName(name))) return true;
     }
   }
   return false;
@@ -447,11 +405,7 @@ export function parseHookInput(raw) {
   return { input };
 }
 
-export function commandNeedsCurrentBranch(command) {
-  return gitInvocations(command).some(({ subcommand }) => subcommand === 'push');
-}
-
-export function evaluateHook(input, currentBranch = '') {
+export function evaluateHook(input, readBranches = () => ({})) {
   const toolInput = input.tool_input ?? input.arguments ?? {};
   const command = typeof toolInput.command === 'string' ? toolInput.command.trim() : '';
   const filePath = typeof toolInput.file_path === 'string' ? toolInput.file_path : '';
@@ -460,27 +414,29 @@ export function evaluateHook(input, currentBranch = '') {
     return 'Reading secret-bearing files is blocked. Use the project secret mechanism; example/template env files remain readable.';
   }
   if (!command) return null;
-  if (commandReferencesSensitivePath(command)) {
+  const invocations = commandInvocations(command);
+  if (commandReferencesSensitivePath(command, invocations)) {
     return 'Commands that reference secret-bearing files are blocked. Do not read or print secrets.';
   }
-  if (exposesCredentialMaterial(command)) return 'Commands that print credential or environment material are blocked. Request only a specific non-secret value when needed.';
+  if (exposesCredentialMaterial(command, invocations)) return 'Commands that print credential or environment material are blocked. Request only a specific non-secret value when needed.';
 
-  const destructiveReason = destructiveGitReason(command);
+  const git = subcommands(invocations, 'git');
+  const destructiveReason = destructiveGitReason(git);
   if (destructiveReason) return `${destructiveReason} is permanently blocked for agents because it can destroy user work.`;
 
-  if (commandNeedsCurrentBranch(command)) {
-    const allowed = command.match(/^git(?:\.exe)?\s+push\s+(?:(?:-u|--set-upstream)\s+)?origin\s+([a-zA-Z0-9._/-]+)$/i);
+  if (git.some(({ subcommand }) => subcommand === 'push')) {
+    const allowed = command.match(/^git\s+push\s+(?:(?:-u|--set-upstream)\s+)?origin\s+([a-zA-Z0-9._/-]+)$/);
     if (!allowed) {
       return 'Push only the current non-default branch explicitly to origin. Force, deletion, tags, mirrors, alternate repositories, compound commands, and extra refspecs are blocked.';
     }
-    if (/^(?:main|master)$/i.test(allowed[1])) {
+    const { current, defaultBranch } = readBranches();
+    if (!defaultBranch) return 'Cannot verify the default branch. Check origin/HEAD before pushing.';
+    if (/^(?:main|master)$/i.test(allowed[1]) || allowed[1] === defaultBranch) {
       return 'Pushing a default branch is blocked.';
     }
-    if (!currentBranch || currentBranch.toLowerCase() !== allowed[1].toLowerCase()) {
-      return `The pushed branch must be the current branch (${currentBranch || 'detached HEAD'}).`;
-    }
+    if (!current || current !== allowed[1]) return 'Push the current branch with its exact name.';
   }
-  const ghReason = destructiveGhReason(command);
+  const ghReason = destructiveGhReason(invocations);
   if (ghReason) return `${ghReason} is blocked because it deletes data, changes credentials or repository controls, or bypasses reviewed collaboration.`;
   return null;
 }

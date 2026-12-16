@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { evaluateHook, parseHookInput } from '../safety/guard-policy.mjs';
+import { isolatedGit } from './git-fixture.mjs';
 
 const guardProgram = fileURLToPath(new URL('../safety/guard-git.mjs', import.meta.url));
 
 function command(value, currentBranch = 'feature/example') {
-  return evaluateHook({ hook_event_name: 'PreToolUse', tool_input: { command: value } }, currentBranch);
+  return evaluateHook({ tool_input: { command: value } }, () => ({ current: currentBranch, defaultBranch: 'main' }));
 }
 
 test('checks push safety without deciding which branch family policy authorizes', () => {
@@ -38,6 +39,31 @@ test('blocks implicit, mismatched, alternate, compound, and dangerous pushes', (
   assert.ok(command('git push origin master', 'master'));
 });
 
+test('push decisions follow the repository default, current branch and exact spelling', t => {
+  const { cwd, env } = isolatedGit(t);
+  const git = (...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim();
+  git('init', '-q', '-b', 'primary');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.org', 'commit', '-qm', 'Fixture', '--allow-empty');
+  git('update-ref', 'refs/remotes/origin/primary', git('rev-parse', 'HEAD'));
+  git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/primary');
+  function check(branch, denied) {
+    const input = JSON.stringify({ tool_input: { command: 'git push origin ' + branch } });
+    const run = spawnSync(process.execPath, [guardProgram], { cwd, env, input, encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    if (denied) assert.equal(JSON.parse(run.stdout || '{}').hookSpecificOutput?.permissionDecision, 'deny', branch);
+    else assert.equal(run.stdout, '');
+  }
+  check('primary', true);
+  git('switch', '-q', '-c', 'feature/test');
+  check('feature/test', false);
+  check('feature/Test', true);
+  git('switch', '-q', '--detach');
+  check('feature/test', true);
+  git('switch', '-q', 'feature/test');
+  git('symbolic-ref', '--delete', 'refs/remotes/origin/HEAD');
+  check('feature/test', true);
+});
+
 test('mentions of push syntax are not treated as invocations', () => {
   for (const value of [
     "rg -n --glob '!.git/**' 'git push' .",
@@ -53,11 +79,11 @@ test('blocks destructive Git commands', () => {
     'git reset --hard&& echo unsafe',
     'git reset --hard>reset.log',
     'git clean -fd',
-    'git clean -fd; Write-Output unsafe',
+    'git clean -fd; echo unsafe',
     'git checkout .',
     'git checkout .;',
     'git restore .',
-    'git restore . | Write-Output',
+    'git restore . | cat',
     'git clean --force',
     'git checkout --force .',
     'git restore --worktree .',
@@ -103,6 +129,15 @@ test('blocks destructive Git commands', () => {
     'git config core.hooksPath /dev/null',
     'git config --unset core.hooksPath',
   ]) assert.ok(command(value));
+});
+
+test('allows inspection of the hook path while denying changes to it', () => {
+  for (const query of ['--get core.hooksPath', '--show-origin --get core.hooksPath', 'get core.hooksPath', 'core.hooksPath']) {
+    assert.equal(command('git config ' + query), null, query);
+  }
+  for (const change of ['core.hooksPath get', 'set core.hooksPath elsewhere', '--local --unset core.hooksPath']) {
+    assert.ok(command('git config ' + change), change);
+  }
 });
 
 test('allows non-destructive Git forms needed for normal work', () => {
@@ -176,11 +211,11 @@ test('blocks destructive and high-impact GitHub operations', () => {
 });
 
 test('blocks secret reads but permits env templates', () => {
-  assert.ok(command('Get-Content .env.local'));
+  assert.ok(command('cat .env.local'));
   assert.ok(evaluateHook({ hook_event_name: 'PreToolUse', tool_input: { file_path: 'src/private.pem' } }));
-  assert.ok(command('Get-Content src/private.pem;'));
+  assert.ok(command('cat src/private.pem;'));
   assert.ok(command('cat ./keys/signing.key | openssl rsa -check'));
-  assert.ok(command('Get-Content src/private.pem>copied.txt'));
+  assert.ok(command('cat src/private.pem>copied.txt'));
   for (const value of [
     'cat ~/.claude/.credentials.json',
     'cat ~/.config/gh/hosts.yml',
@@ -198,29 +233,19 @@ test('blocks secret reads but permits env templates', () => {
     'env',
     'env -0',
     'env -u HOME',
-    'Get-ChildItem Env:',
-    'Get-Item Env:*',
     'echo $API_TOKEN',
     'echo $API_KEY',
     'echo "it\'s $API_TOKEN"',
     'echo "${API_TOKEN:-missing}"',
     'printf "%s" "${DEPLOY_SECRET}"',
-    'Write-Output $env:DATABASE_PASSWORD',
-    'Write-Output "${env:API_TOKEN}"',
+    'echo $DATABASE_PASSWORD',
+    'echo "${API_TOKEN}"',
     'printenv CI_CREDENTIAL',
     'printenv AWS_ACCESS_KEY_ID',
     'NAME=API_TOKEN; printenv $NAME',
     'NAME=API_TOKEN; echo ${!NAME}',
-    'Get-Item Env:PRIVATE_KEY',
-    'Get-Item "Env:$NAME"',
-    'Get-Item Env:API_*',
-    'Get-ChildItem Env:API_TOKEN',
-    'Get-ChildItem -Path Env:',
-    'gci -LiteralPath Env:',
-    'gci Env:*',
-    'cmd /c echo %API_TOKEN%',
     "sh -c 'echo $API_TOKEN'",
-    "pwsh -Command 'Write-Output $env:API_TOKEN'",
+    "zsh -c 'echo $API_TOKEN'",
   ]) assert.ok(command(value));
   for (const value of [
     'rg token .env.local',
@@ -229,22 +254,17 @@ test('blocks secret reads but permits env templates', () => {
     'echo safe > .env.local',
     'node -e "require(\'fs\').readFileSync(\'.env\')"',
   ]) assert.ok(command(value), value);
-  assert.equal(command('Get-Content .env.example'), null);
+  assert.equal(command('cat .env.example'), null);
   assert.equal(command('env NODE_ENV=test node app.mjs'), null);
   assert.equal(command('printenv NODE_ENV'), null);
   assert.equal(command('echo $NODE_ENV'), null);
-  assert.equal(command('Get-Item Env:NODE_ENV'), null);
-  assert.equal(command("Get-Item 'Env:ProgramFiles(x86)'"), null);
-  assert.equal(command('Get-ChildItem Env:NODE_ENV'), null);
-  assert.equal(command('Get-ChildItem -Path Env:NODE_ENV'), null);
-  assert.equal(command('cmd /c echo %NODE_ENV%'), null);
-  assert.equal(command("Write-Output '$API_TOKEN'"), null);
+  assert.equal(command("echo '$API_TOKEN'"), null);
   for (const value of [
     "rg -n '\\.env|private\\.pem' components tests",
     "grep -R '.env.local' components",
     "grep --exclude='.env.local' token .",
     "echo '.env.local'",
-    "Write-Output '.env.local'",
+    "printf '%s' '.env.local'",
   ]) assert.equal(command(value), null, value);
 });
 

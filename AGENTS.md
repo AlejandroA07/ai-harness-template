@@ -1,31 +1,21 @@
 # Coding harness
 
-This repository holds a reusable setup prompt, skills and local safety checks.
-Read [the setup prompt](SETUP-PROMPT.md) when changing the baseline.
-Do not apply it to this machine as a side effect of editing it.
+Read [the setup prompt](SETUP-PROMPT.md) before changing the baseline. Editing the kit must leave this machine’s settings untouched.
 
-## Commands
+## Checks
 
-- Use Node 22 or newer and Git. The full gate also requires Gitleaks and zizmor.
-- Run a focused test with `node --test tests/gate.test.mjs`.
-- Check documentation with `node verification/check-docs.mjs`.
-- Finish with `node scripts/verify.mjs`. Only exit 0 passes.
-- Add `--verbose` for diagnosis. Keep successful logs out of the conversation.
+Use Node 22+ and Git. Full verification also needs Gitleaks and zizmor.
+
+- Prose changes need `node verification/check-docs.mjs` and a whitespace check. Test changed prompt and skill behavior.
+- Test the verifier with `node --test tests/verification.test.mjs`.
+- Run `node scripts/verify.mjs --full` on a clean commit. Reserve `--verbose` for diagnosis and omit successful logs.
 
 ## Boundaries
 
-- Work on a non-default branch. Keep private notebook entries and snapshots out of Git.
-- Preserve existing hooks, denied paths, verification stages and user changes.
-- Use temporary repositories for tests. Never modify real client settings in a test.
-- Treat paths, hook requests, change lists and event data as untrusted.
-- Keep command arguments separate and test denial as well as success.
-- Keep this guide within 80 lines and the personal block within 1,500 UTF-8 bytes.
-- The prompt and skill Markdown affect behavior. Changes require the full gate.
-- Keep setup additive. Conflicts and duplicates belong in the report.
+- Use a non-default branch. Keep notebooks and snapshots out of Git.
+- Preserve user edits, hooks, denied paths and verification stages. Add only missing items and report conflicts or duplicates.
+- Test allowed and denied cases in temporary repositories. Never modify real client settings in tests.
+- Validate paths, hook requests, change lists and event data. Pass command arguments separately.
+- Limit this guide to 80 lines and the personal block to 1,500 UTF-8 bytes.
 
-## References
-
-- [Skill selection](skills/README.md)
-- [Safety checks](safety/README.md)
-- [Project verification](verification/README.md)
-- [Research and measurements](research/README.md)
+[Skills](skills/README.md) · [Safety](safety/README.md) · [Verification](verification/README.md) · [Research](research/README.md)
