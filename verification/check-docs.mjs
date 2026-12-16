@@ -12,6 +12,22 @@ function problem(message) {
   process.exitCode = 1;
 }
 
+function* destinations(line) {
+  for (let i = 0; i < line.length; i++) {
+    if (!line.startsWith('](', i)) continue;
+    const start = i + 2;
+    let depth = 1;
+    for (i = start; i < line.length && !/\s/.test(line[i]); i++) {
+      if (line[i] === '\\') { i++; continue; }
+      if (line[i] === '(') depth++;
+      if (line[i] === ')' && --depth === 0) {
+        yield line.slice(start, i).replace(/\\([()])/g, '$1');
+        break;
+      }
+    }
+  }
+}
+
 // Use the spelling in Git even on case-insensitive filesystems. Never follow
 // a replaced directory or Markdown symlink to read outside the checkout.
 for (const name of listed.split('\0').filter(Boolean)) {
@@ -46,8 +62,8 @@ for (const file of files) {
     }
     if (fence) continue;
     const prose = line.replace(/`[^`]*`/g, '');
-    for (const match of prose.matchAll(/\]\(([^\s)]+)\)/g)) {
-      const link = match[1].split(/[?#]/)[0];
+    for (const destination of destinations(prose)) {
+      const link = destination.split(/[?#]/)[0];
       if (!link || /^(https?:|mailto:)/i.test(link)) continue;
       let target;
       try { target = decodeURIComponent(link); }

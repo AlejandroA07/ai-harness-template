@@ -1,32 +1,22 @@
 {
   "repository": "https://github.com/mattpocock/skills.git",
-  "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df",
+  "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
   "skills": {
-    "ask-alfred": { "mode": "adapted", "upstreamPath": "skills/engineering/ask-matt", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "code-review": { "mode": "adapted", "upstreamPath": "skills/engineering/code-review", "reviewedCommit": "d81f3a183412e71a5b1e84ca21bc1a35eea03a60" },
-    "codebase-design": { "mode": "adapted", "upstreamPath": "skills/engineering/codebase-design", "reviewedCommit": "d81f3a183412e71a5b1e84ca21bc1a35eea03a60" },
-    "diagnosing-bugs": { "mode": "adapted", "upstreamPath": "skills/engineering/diagnosing-bugs", "reviewedCommit": "d81f3a183412e71a5b1e84ca21bc1a35eea03a60" },
-    "domain-modeling": { "mode": "adapted", "upstreamPath": "skills/engineering/domain-modeling", "reviewedCommit": "d81f3a183412e71a5b1e84ca21bc1a35eea03a60" },
-    "grilling": { "mode": "adapted", "upstreamPath": "skills/productivity/grilling", "reviewedCommit": "d81f3a183412e71a5b1e84ca21bc1a35eea03a60" },
-    "handoff": { "mode": "exact", "upstreamPath": "skills/productivity/handoff", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "implement": { "mode": "adapted", "upstreamPath": "skills/engineering/implement", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "improve-codebase-architecture": { "mode": "adapted", "upstreamPath": "skills/engineering/improve-codebase-architecture", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "prototype": { "mode": "adapted", "upstreamPath": "skills/engineering/prototype", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "research": { "mode": "adapted", "upstreamPath": "skills/engineering/research", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
+    "code-review": { "mode": "adapted", "upstreamPath": "skills/engineering/code-review", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "codebase-design": { "mode": "adapted", "upstreamPath": "skills/engineering/codebase-design", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "decision-map": { "mode": "adapted", "upstreamPath": "skills/engineering/wayfinder", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "diagnosing-bugs": { "mode": "adapted", "upstreamPath": "skills/engineering/diagnosing-bugs", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "domain-modeling": { "mode": "adapted", "upstreamPath": "skills/engineering/domain-modeling", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "grilling": { "mode": "adapted", "upstreamPath": "skills/productivity/grilling", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "handoff": { "mode": "adapted", "upstreamPath": "skills/productivity/handoff", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "improve-codebase-architecture": { "mode": "adapted", "upstreamPath": "skills/engineering/improve-codebase-architecture", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "prototype": { "mode": "adapted", "upstreamPath": "skills/engineering/prototype", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "research": { "mode": "adapted", "upstreamPath": "skills/engineering/research", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
     "security-checklist": { "mode": "local" },
-    "tdd": { "mode": "adapted", "upstreamPath": "skills/engineering/tdd", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "teach": { "mode": "exact", "upstreamPath": "skills/productivity/teach", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "to-questionnaire": { "mode": "adapted", "upstreamPath": "skills/productivity/to-questionnaire", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "to-spec": { "mode": "adapted", "upstreamPath": "skills/engineering/to-spec", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "to-tickets": { "mode": "adapted", "upstreamPath": "skills/engineering/to-tickets", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "wait-what": { "mode": "adapted", "upstreamPath": "skills/productivity/wait-what", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "wayfinder": { "mode": "adapted", "upstreamPath": "skills/engineering/wayfinder", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" },
-    "writing-for-agents": { "mode": "adapted", "upstreamPath": "skills/productivity/writing-for-agents", "reviewedCommit": "8b78b531ab965735c5dc74f6f7a219e1e37326df" }
-  },
-  "rejected": [
-    "resolving-merge-conflicts",
-    "setup-matt-pocock-skills",
-    "triage",
-    "wizard"
-  ]
+    "tdd": { "mode": "adapted", "upstreamPath": "skills/engineering/tdd", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "teach": { "mode": "adapted", "upstreamPath": "skills/productivity/teach", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "to-spec": { "mode": "adapted", "upstreamPath": "skills/engineering/to-spec", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "to-tickets": { "mode": "adapted", "upstreamPath": "skills/engineering/to-tickets", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+    "writing-for-agents": { "mode": "adapted", "upstreamPath": "skills/productivity/writing-for-agents", "reviewedCommit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" }
+  }
 }

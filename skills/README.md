@@ -4,19 +4,27 @@ Copy only the three directories below into the active client's personal skill lo
 
 | When | Skill |
 | --- | --- |
-| A bug needs a reproducible failure | [Diagnosing bugs](engineering/diagnosing-bugs/SKILL.md) |
-| A patch needs review against the request | [Code review](engineering/code-review/SKILL.md) |
-| A change crosses a trust boundary | [Security](engineering/security-checklist/SKILL.md) |
+| A bug needs a reproducible failure | [Diagnosing bugs](diagnosing-bugs/SKILL.md) |
+| Review a PR, staged patch or work in progress | [Code review](code-review/SKILL.md) |
+| A change crosses a trust boundary | [Security](security-checklist/SKILL.md) |
 
 ## Use when needed
 
-Open the relevant guide directly. There is no required sequence.
+Open the relevant guide directly. Routine coding needs no planning sequence. Draft in chat and publish only on request.
 
-- [Test-driven development](engineering/tdd/SKILL.md), [planning questions](productivity/grilling/SKILL.md), [research](engineering/research/SKILL.md) and [prototypes](engineering/prototype/SKILL.md).
-- [Module design](engineering/codebase-design/SKILL.md), [domain vocabulary](engineering/domain-modeling/SKILL.md) and [architecture review](engineering/improve-codebase-architecture/SKILL.md).
-- [Writing instructions](productivity/writing-for-agents/SKILL.md), [full courses](productivity/teach/SKILL.md) and [handoff](productivity/handoff/SKILL.md).
-- For large initiatives, [specifications](engineering/to-spec/SKILL.md), [tickets](engineering/to-tickets/SKILL.md) and [multi-session planning](engineering/wayfinder/SKILL.md). Publishing requires a separate request.
+| When | Guide |
+| --- | --- |
+| Challenge an idea or check the evidence | [Grilling](grilling/SKILL.md) or [research](research/SKILL.md) |
+| Explore behavior or compare layouts | [Prototype](prototype/SKILL.md) |
+| Track open decisions across sessions | [Decision map](decision-map/SKILL.md) |
+| Define requirements or split work into tasks | [Specification](to-spec/SKILL.md) or [tickets](to-tickets/SKILL.md) |
+| Build or fix behavior test-first | [TDD](tdd/SKILL.md) |
+| Design a module or review a system | [Codebase design](codebase-design/SKILL.md) or [architecture review](improve-codebase-architecture/SKILL.md) |
+| Clarify domain terms or record a decision | [Domain modeling](domain-modeling/SKILL.md) |
+| Write instructions or skills | [Writing for agents](writing-for-agents/SKILL.md) |
+| Explain a topic in depth or run a course | [Teach](teach/SKILL.md) |
+| Resume in another conversation or agent | [Handoff](handoff/SKILL.md) |
 
-Older guides for routing, implementation, questionnaires and rephrasing remain here for reference only. The personal teaching rule covers everyday vocabulary and corrections.
+The personal teaching rule covers everyday vocabulary and corrections.
 
-Many guides derive from [Matt Pocock's skills](https://github.com/mattpocock/skills). [Source records](upstream-sources.json) preserve the reviewed revisions. Review individual changes before adopting them.
+Many guides derive from [Matt Pocock's skills](https://github.com/mattpocock/skills). Include [his license](LICENSE.mattpocock) with those copies. [Source records](upstream-sources.json) track reviewed revisions. Review changes before adopting them.

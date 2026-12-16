@@ -1,5 +1,6 @@
 const credentialFileNames = ['.netrc', '.git-credentials', '.pypirc'];
 const credentialFileNameSet = new Set(credentialFileNames);
+const envTemplates = new Set(['.env.example', '.env.sample', '.env.template']);
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const credentialFilePattern = new RegExp(
   `(?:^|/)(?:${credentialFileNames.map(escapeRegex).join('|')})(?=$|[\\s"';&|<>()])`,
@@ -37,10 +38,10 @@ export function claudeSecretDenials(scope) {
 
 export function containsSensitivePath(value) {
   const normalized = value.replaceAll('\\', '/');
-  const envMatches = normalized.match(/(?:^|[\/\s"'])\.env(?:\.[a-zA-Z0-9_-]+)*/g) ?? [];
+  const envMatches = normalized.match(/(?:^|[\/\s"'])\.env(?:\.[a-z0-9_-]+)*/gi) ?? [];
   for (const match of envMatches) {
     const name = match.trim().replace(/^['"]/, '').split('/').at(-1).toLowerCase();
-    if (!['.env.example', '.env.sample', '.env.template'].includes(name)) return true;
+    if (!envTemplates.has(name)) return true;
   }
   return /(?:^|\/)(?:id_rsa[^/]*|id_ed25519[^/]*|[^/]+\.(?:pem|key|p12|pfx))(?=$|[\s"';&|<>()])/i.test(normalized)
     || /(?:^|\/)\.(?:ssh|aws|azure|kube|gnupg|config\/gcloud)(?:\/|$)/i.test(normalized)
@@ -54,7 +55,7 @@ export function containsSensitivePath(value) {
 
 export function isSecretBearingCommitPath(filePath) {
   const name = filePath.replaceAll('\\', '/').split('/').at(-1).toLowerCase();
-  if (['.env.example', '.env.sample', '.env.template'].includes(name)) return false;
+  if (envTemplates.has(name)) return false;
   return name === '.env' || name.startsWith('.env.')
     || credentialFileNameSet.has(name)
     || /^(?:id_rsa|id_ed25519)/i.test(name)
