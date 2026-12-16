@@ -298,6 +298,8 @@ test('warning and skip summaries survive quiet mode without flagging zero counts
     ['0 warnings, 3 skipped', '3 checks skipped.'],
     ['0 warnings, 0 skipped', null],
     ['Tests run: 2, Skipped: 0', null],
+    ['✔ reports warnings (0.12ms)', null],
+    ['# Subtest: warning summary\nok 1 - warning summary\nWARN build incomplete', 'WARN build incomplete'],
   ]) {
     const stdout = output();
     runVerification({ steps: [{ name: 'Test' }], execute: () => ({ status: 0, stdout: summary }), stdout: stdout.stream });

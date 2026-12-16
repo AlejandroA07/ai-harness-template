@@ -130,6 +130,8 @@ function warningLines(label, output) {
   let skipped = 0;
   for (const line of output.split(/\r?\n/)) {
     const plain = line.replace(ansi, '');
+    // Node's spec and TAP reporters print test names that can mention warnings.
+    if (/^\s*(?:✔ .+ \([\d.]+ms\)\s*$|# Subtest: |ok \d+ - )/.test(plain)) continue;
     const warnings = plain.replace(/\b0\s+warnings?\b|\bwarnings\s*[:=]\s*0\b/gi, '');
     if (/\bwarn(?:ings?)?\b/i.test(warnings)) found.push(label + ': ' + cleanLine(plain));
     for (const match of plain.matchAll(/\bskipped(?:\s*[:=]\s*|\s+)(\d+)\b|\b(\d+)\s+(?:tests?\s+)?skipped\b/gi)) {
